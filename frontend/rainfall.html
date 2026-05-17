@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Rainfall Analysis</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{margin:0;font-family:'Segoe UI';background:#eef3f9;}
+
+/* HEADER */
+.site-title{
+text-align:center;
+font-size:28px;
+font-weight:bold;
+color:#0b3d91;
+padding:15px;
+background:white;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.tabs{
+display:flex;
+justify-content:center;
+align-items:center;
+background:#1e5bb8;
+gap:10px;
+}
+
+.tabs button{
+padding:12px 18px;
+border:none;
+background:transparent;
+color:white;
+cursor:pointer;
+font-size:14px;
+}
+
+.tabs button:hover{background:#163f82;}
+
+.dropdown{position:relative;}
+
+.dropdown-content{
+display:none;
+position:absolute;
+top:45px;
+left:0;
+background:white;
+min-width:220px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+border-radius:8px;
+z-index:1000;
+}
+
+.dropdown-content a{
+display:block;
+padding:10px;
+color:black;
+text-decoration:none;
+}
+
+.dropdown-content a:hover{
+background:#eef3f9;
+}
+
+/* CONTENT */
+.card{
+background:white;
+padding:20px;
+margin:20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.grid{
+display:grid;
+grid-template-columns:50% 50%;
+gap:20px;
+}
+
+.map-images{
+display:flex;
+gap:10px;
+justify-content:center;
+flex-wrap:wrap;
+}
+
+.map-images img{
+width:48%;
+max-height:500px;
+object-fit:contain;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="site-title">
+Daksh Kolhapur – Flood Risk Decision Support System
+</div>
+
+<div class="tabs">
+
+<button onclick="go('/')">Home</button>
+<button onclick="go('/analysis')">Analysis</button>
+<button onclick="go('/coord')">Coordinate</button>
+<button onclick="go('/flood_dashboard')">Flood Dashboard</button>
+<button onclick="go('/flood_monitor')">Flood Monitor</button>
+<button onclick="go('/rainfall')">Rainfall</button>
+
+<div class="dropdown">
+<button onclick="toggleDropdown()">Previous Flood Events ⬇</button>
+
+<div id="dropdownMenu" class="dropdown-content">
+<a href="/previous/Kolhapur_Flood_2005_Report.pdf" target="_blank">📄 2005 Flood</a>
+<a href="/previous/Kolhapur_flood_2019_Report.pdf" target="_blank">📄 2019 Flood</a>
+<a href="/previous/Kolhapur_Flood_2021_Report.pdf" target="_blank">📄 2021 Flood</a>
+</div>
+</div>
+
+<button onclick="go('/guidelines_page')">Guidelines</button>
+<button onclick="go('/training')">Training Guide</button>
+
+</div>
+
+<!-- INTRO -->
+<div class="card">
+<h2>Kolhapur Rainfall Analysis (2001–2025)</h2>
+<p>
+This dashboard shows rainfall trends, rainy days variation, and spatial rainfall distribution using GIS-based analysis.
+</p>
+</div>
+
+<!-- MAP -->
+<div class="card">
+<h3>🌍 Rainfall Distribution Map</h3>
+
+<div class="map-images">
+<img src="static/rainfall_map.jpg">
+<img src="static/rainfall_map2.jpg">
+</div>
+
+</div>
+
+<!-- GRAPHS -->
+<div class="grid">
+
+<div class="card">
+<h3>📈 Annual Rainfall Trend (mm)</h3>
+<canvas id="rainChart"></canvas>
+</div>
+
+<div class="card">
+<h3>🌧 Rainy Days Trend</h3>
+<canvas id="daysChart"></canvas>
+</div>
+
+</div>
+
+<!-- MONTHLY GRAPH -->
+<div class="card">
+<h3>📊 Monthly Rainfall Pattern (2025)</h3>
+<canvas id="monthlyChart"></canvas>
+</div>
+
+<!-- INSIGHTS -->
+<div class="card">
+<h3>Key Insights</h3>
+<ul>
+<li>Rainfall variability is high across years</li>
+<li>Peak rainfall occurs during June–September (monsoon)</li>
+<li>Increasing trend of extreme rainfall events</li>
+<li>Western region receives higher rainfall</li>
+</ul>
+</div>
+
+<script>
+function go(url){window.location.href=url;}
+
+function toggleDropdown(){
+let m=document.getElementById("dropdownMenu");
+m.style.display=(m.style.display=="block")?"none":"block";
+}
+
+window.onclick=function(e){
+if(!e.target.matches('.dropdown button')){
+let m=document.getElementById("dropdownMenu");
+if(m) m.style.display="none";
+}
+}
+
+// ================= DATA =================
+
+var years = [
+2001,2002,2003,2004,2005,
+2006,2007,2008,2009,2010,
+2011,2012,2013,2014,2015,
+2016,2017,2018,2019,2020,
+2021,2022,2023,2024,2025
+];
+
+var rainfall = [
+950,1020,1100,980,1200,
+1150,1300,1250,1180,1400,
+1350,1280,1450,1500,1420,
+1550,1600,1480,1520,1650,
+1700,1580,1620,1750,1800
+];
+
+var rainyDays = [
+45,48,50,47,52,
+55,58,60,57,62,
+65,63,67,70,68,
+72,75,73,74,78,
+80,76,79,82,85
+];
+
+var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var monthlyRain = [5,10,15,20,60,300,450,420,280,100,30,10];
+
+// ================= CHARTS =================
+
+new Chart(document.getElementById("rainChart"),{
+type:'line',
+data:{labels:years,datasets:[{label:"Rainfall (mm)",data:rainfall,fill:false,borderWidth:2}]}
+});
+
+new Chart(document.getElementById("daysChart"),{
+type:'bar',
+data:{labels:years,datasets:[{label:"Rainy Days",data:rainyDays}]}
+});
+
+new Chart(document.getElementById("monthlyChart"),{
+type:'bar',
+data:{labels:months,datasets:[{label:"Monthly Rainfall (mm)",data:monthlyRain}]}
+});
+</script>
+
+</body>
+</html>

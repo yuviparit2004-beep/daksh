@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Flood Monitoring – Daksh Kolhapur</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:#eef4ff;color:#1a2340;overflow-x:hidden}
+:root{
+  --navy:#08172e;--dark:#0d2349;--mid:#1455a8;--bright:#2779e4;
+  --light:#d6e8ff;--accent:#f0a500;--danger:#d93025;--success:#1a8a4a;
+  --warn:#e67e22;--bg:#eef4ff;--muted:#5a6580;
+}
+
+/* ── HEADER ── */
+.site-header{
+  position:sticky;top:0;z-index:999;
+  background:rgba(8,23,46,0.97);backdrop-filter:blur(16px);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;height:60px;border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(240,165,0,.5)}60%{box-shadow:0 0 0 7px rgba(240,165,0,0)}}
+.brand-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:#fff;letter-spacing:.04em}
+.tabs{display:flex;align-items:center;gap:4px}
+.tabs button{padding:8px 14px;border:none;background:transparent;color:rgba(255,255,255,.65);cursor:pointer;font-size:.84rem;font-family:'Outfit',sans-serif;border-radius:6px;transition:all .2s;}
+.tabs button:hover{background:rgba(255,255,255,.1);color:#fff}
+.dropdown{position:relative}
+.dropbtn{padding:8px 14px;border:none;background:transparent;color:rgba(255,255,255,.65);cursor:pointer;font-size:.84rem;font-family:'Outfit',sans-serif;border-radius:6px;transition:all .2s;}
+.dropbtn:hover{background:rgba(255,255,255,.1);color:#fff}
+.dropdown-content{display:none;position:absolute;top:52px;left:0;background:#0d2349;border:1px solid rgba(255,255,255,.1);min-width:220px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:1000;overflow:hidden;}
+.dropdown-content a{display:block;padding:12px 16px;color:rgba(255,255,255,.75);text-decoration:none;font-size:.85rem;transition:background .15s;}
+.dropdown-content a:hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* ── PAGE HERO ── */
+.page-hero{
+  background:linear-gradient(135deg,var(--navy) 0%,#0b1f52 60%,#163d91 100%);
+  padding:40px 60px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.page-hero h1{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#fff;margin-bottom:6px}
+.page-hero h1 em{color:var(--accent);font-style:normal}
+.page-hero p{color:rgba(255,255,255,.6);font-size:.92rem}
+.live-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(217,48,37,.2);border:1px solid rgba(217,48,37,.4);
+  color:#ff6b6b;padding:4px 14px;border-radius:100px;font-size:.72rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#ff6b6b;animation:blink 1.2s infinite}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1200px;margin:0 auto;padding:32px 60px}
+
+/* ── STATION CARDS ── */
+.stations-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:32px}
+.river-group{margin-bottom:28px}
+.river-label{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 14px;border-radius:100px;margin-bottom:12px;
+}
+.river-panchganga{background:#d6e8ff;color:#1455a8}
+.river-warna{background:#e8f5e9;color:#2e7d32}
+.river-krishna{background:#fff3e0;color:#e65100}
+.scard{
+  background:white;border-radius:12px;padding:18px 16px;
+  box-shadow:0 2px 12px rgba(10,31,68,.08);
+  border-top:3px solid #dce8ff;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;
+}
+.scard:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(10,31,68,.13)}
+.scard.active{border-top-color:var(--bright);background:#f0f7ff}
+.scard.risk-low{border-top-color:var(--success)}
+.scard.risk-mod{border-top-color:var(--warn)}
+.scard.risk-high{border-top-color:var(--danger)}
+.scard-name{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;color:var(--dark);margin-bottom:4px}
+.scard-coords{font-size:.7rem;color:var(--muted);margin-bottom:10px}
+.scard-val{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:var(--dark)}
+.scard-unit{font-size:.72rem;color:var(--muted);margin-top:2px}
+.scard-badge{
+  display:inline-block;padding:3px 10px;border-radius:100px;
+  font-size:.68rem;font-weight:700;margin-top:8px;
+}
+.badge-low{background:#e6f7ee;color:var(--success)}
+.badge-mod{background:#fff3e0;color:var(--warn)}
+.badge-high{background:#fdecea;color:var(--danger)}
+.badge-na{background:#f0f0f0;color:#999}
+.scard-loading{opacity:.5;font-size:.8rem;color:var(--muted);padding-top:8px}
+
+/* ── MAIN GRID ── */
+.main-grid{display:grid;grid-template-columns:1fr 380px;gap:24px;margin-bottom:24px}
+
+/* ── MAP ── */
+.map-card{background:white;border-radius:14px;box-shadow:0 4px 20px rgba(10,31,68,.08);overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #edf0f7}
+.card-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--dark)}
+.card-sub{font-size:.75rem;color:var(--muted)}
+#monitor-map{height:400px}
+
+/* ── SIDE PANEL ── */
+.side-panel{display:flex;flex-direction:column;gap:16px}
+
+/* ── STATUS CARD ── */
+.status-card{background:white;border-radius:14px;padding:24px;box-shadow:0 4px 20px rgba(10,31,68,.08)}
+.status-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.status-station{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--dark);margin-bottom:16px}
+.status-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f4fb}
+.status-row:last-child{border-bottom:none}
+.status-key{font-size:.82rem;color:var(--muted)}
+.status-val{font-size:.88rem;font-weight:600;color:var(--dark)}
+.big-risk{text-align:center;padding:20px;border-radius:12px;margin-bottom:16px}
+.big-risk.low{background:#e6f7ee}
+.big-risk.moderate{background:#fff3e0}
+.big-risk.high{background:#fdecea}
+.big-risk.na{background:#f5f5f5}
+.big-risk-label{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800}
+.big-risk.low .big-risk-label{color:var(--success)}
+.big-risk.moderate .big-risk-label{color:var(--warn)}
+.big-risk.high .big-risk-label{color:var(--danger)}
+.big-risk.na .big-risk-label{color:#999}
+.big-risk-sub{font-size:.78rem;color:var(--muted);margin-top:4px}
+
+/* ── ALERT CARD ── */
+.alert-card{background:white;border-radius:14px;padding:20px;box-shadow:0 4px 20px rgba(10,31,68,.08)}
+.alert-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f0f4fb;font-size:.83rem}
+.alert-item:last-child{border-bottom:none}
+.alert-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.alert-text{color:var(--dark);line-height:1.5}
+.alert-text strong{display:block;font-weight:600;margin-bottom:2px}
+.alert-text span{color:var(--muted);font-size:.78rem}
+
+/* ── CHART SECTION ── */
+.chart-card{background:white;border-radius:14px;padding:24px;box-shadow:0 4px 20px rgba(10,31,68,.08);margin-bottom:24px}
+.chart-tabs{display:flex;gap:8px;margin-bottom:20px}
+.ctab{padding:7px 16px;border:none;border-radius:8px;cursor:pointer;font-size:.82rem;font-family:'Outfit',sans-serif;font-weight:600;background:#f0f4fb;color:var(--muted);transition:all .2s}
+.ctab.on{background:var(--dark);color:#fff}
+#discharge-chart{height:280px}
+
+/* ── REFRESH BTN ── */
+.refresh-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 20px;background:var(--dark);color:white;
+  border:none;border-radius:100px;cursor:pointer;font-size:.83rem;
+  font-family:'Outfit',sans-serif;font-weight:600;transition:background .2s;
+}
+.refresh-btn:hover{background:var(--bright)}
+.refresh-btn.spinning svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.last-updated{font-size:.75rem;color:var(--muted);margin-left:12px}
+
+/* ── THRESHOLDS TABLE ── */
+.threshold-card{background:white;border-radius:14px;padding:24px;box-shadow:0 4px 20px rgba(10,31,68,.08);margin-bottom:24px}
+.thresh-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.thresh-table th{text-align:left;padding:10px 14px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid #edf0f7}
+.thresh-table td{padding:12px 14px;border-bottom:1px solid #f5f7fb}
+.thresh-table tr:last-child td{border-bottom:none}
+.thresh-table tr:hover td{background:#f8faff}
+.risk-chip{display:inline-block;padding:3px 12px;border-radius:100px;font-size:.75rem;font-weight:700}
+
+/* ── FOOTER ── */
+footer{background:#04101f;color:rgba(255,255,255,.3);padding:28px 60px;display:flex;align-items:center;justify-content:space-between;font-size:.82rem;margin-top:40px}
+.foot-brand{font-family:'Syne',sans-serif;color:rgba(255,255,255,.65);font-size:.95rem;font-weight:700}
+
+/* ── LOADING SPINNER ── */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.loading-overlay{display:flex;align-items:center;justify-content:center;height:200px;color:var(--muted);gap:10px;font-size:.9rem}
+
+@media(max-width:900px){
+  .stations-grid{grid-template-columns:repeat(2,1fr)}
+  .main-grid{grid-template-columns:1fr}
+  .wrap{padding:24px 20px}
+  .page-hero{padding:28px 24px}
+  .site-header{padding:0 20px}
+  .tabs{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="brand">
+    <div class="pulse"></div>
+    <span class="brand-name">🌊Daksh Kolhapur</span>
+  </div>
+  <!-- <div class="tabs">
+    <button onclick="go('/')">Home</button>
+    <button onclick="go('/analysis')">Analysis</button>
+    <button onclick="go('/flood_dashboard')">Flood Dashboard</button>
+    <button onclick="go('/flood_monitor')" style="background:rgba(255,255,255,.12);color:#fff">🔴 Live Monitor</button>
+    <button onclick="go('/coord')">Coordinate</button>
+    <button onclick="go('/rainfall')">Rainfall</button>
+    <div class="dropdown">
+      <button class="dropbtn" onclick="toggleDropdown()">Previous Floods ⬇</button>
+      <div id="dropdownMenu" class="dropdown-content">
+        <a href="/previous/Kolhapur_Flood_2005_Report.pdf" target="_blank">📄 2005 Flood Report</a>
+        <a href="/previous/KOlhapur_flood_2019_Report.pdf" target="_blank">📄 2019 Flood Report</a>
+        <a href="/previous/Kolhapur_Flood_2021_Report.pdf" target="_blank">📄 2021 Flood Report</a>
+      </div>
+    </div>
+    <button onclick="go('/guidelines_page')">Guidelines</button>
+    <button onclick="go('/training')">Training Guide</button>
+  </div> -->
+</header>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="live-badge"><div class="live-dot"></div>Live Data</div>
+  <h1>Kolhapur Rivers <em>Flood Monitor</em></h1>
+  <p>Real-time river discharge forecasts for Panchganga, Warna & Krishna rivers — powered by GloFAS via Open-Meteo API</p>
+</div>
+
+<div class="wrap">
+
+  <!-- TOP BAR -->
+  <div style="display:flex;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <button class="refresh-btn" onclick="loadAllStations()" id="refreshBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      Refresh Data
+    </button>
+    <span class="last-updated" id="lastUpdated">Fetching data...</span>
+  </div>
+
+  <!-- STATION CARDS -->
+  <div id="stationCards">
+    <div class="river-group">
+      <div class="river-label river-panchganga">🌊 Panchganga River</div>
+      <div class="stations-grid" id="cards-panchganga"></div>
+    </div>
+    <div class="river-group">
+      <div class="river-label river-warna">🌿 Warna River</div>
+      <div class="stations-grid" id="cards-warna"></div>
+    </div>
+    <div class="river-group">
+      <div class="river-label river-krishna">🌄 Shirol Taluka</div>
+      <div class="stations-grid" id="cards-krishna"></div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- MAP -->
+    <div class="map-card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">📍 Monitoring Stations Map</div>
+          <div class="card-sub">Click a station marker to view its data</div>
+        </div>
+      </div>
+      <div id="monitor-map"></div>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div class="side-panel">
+
+      <!-- RISK STATUS -->
+      <div class="status-card">
+        <div class="status-label">Selected Station</div>
+        <div class="status-station" id="selName">— Select a station —</div>
+        <div class="big-risk na" id="riskBox">
+          <div class="big-risk-label" id="riskLabel">—</div>
+          <div class="big-risk-sub" id="riskSub">No station selected</div>
+        </div>
+        <div class="status-row"><span class="status-key">Today's Discharge</span><span class="status-val" id="todayDischarge">—</span></div>
+        <div class="status-row"><span class="status-key">7-Day Mean</span><span class="status-val" id="weekMean">—</span></div>
+        <div class="status-row"><span class="status-key">7-Day Max</span><span class="status-val" id="weekMax">—</span></div>
+        <div class="status-row"><span class="status-key">7-Day Min</span><span class="status-val" id="weekMin">—</span></div>
+        <div class="status-row"><span class="status-key">Coordinates</span><span class="status-val" id="selCoords">—</span></div>
+      </div>
+
+      <!-- ALERTS -->
+      <div class="alert-card">
+        <div class="card-title" style="margin-bottom:12px">⚠️ Station Alerts</div>
+        <div id="alertList">
+          <div class="alert-item">
+            <span class="alert-icon">ℹ️</span>
+            <div class="alert-text"><strong>Loading alerts...</strong><span>Fetching river discharge data</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DISCHARGE CHART -->
+  <div class="chart-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+      <div>
+        <div class="card-title">📈 River Discharge Forecast</div>
+        <div class="card-sub" id="chartSubtitle">Select a station to view forecast</div>
+      </div>
+      <div class="chart-tabs">
+        <button class="ctab on" onclick="switchChart('discharge',this)">Discharge</button>
+        <button class="ctab" onclick="switchChart('range',this)">Min/Max Range</button>
+        <button class="ctab" onclick="switchChart('all',this)">All Stations</button>
+      </div>
+    </div>
+    <div style="position:relative;height:280px">
+      <canvas id="discharge-chart"></canvas>
+    </div>
+  </div>
+
+  <!-- THRESHOLDS TABLE -->
+  <div class="threshold-card">
+    <div class="card-title" style="margin-bottom:16px">📊 All Stations — Current Status</div>
+    <table class="thresh-table">
+      <thead>
+        <tr>
+          <th>Station</th>
+          <th>Coordinates</th>
+          <th>Today's Discharge (m³/s)</th>
+          <th>7-Day Max (m³/s)</th>
+          <th>Risk Level</th>
+        </tr>
+      </thead>
+      <tbody id="stationTable">
+        <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Loading station data...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-brand">🌊 Daksh Kolhapur</div>
+  <div>© 2026 Daksh Kolhapur | Live Flood Monitor · Data: Open-Meteo GloFAS</div>
+</footer>
+
+<script>
+// ───────────────────────────────────────────────
+// STATION DEFINITIONS — Multi-River Basin
+// ───────────────────────────────────────────────
+const RIVERS = {
+  panchganga: {
+    label: 'Panchganga',
+    color: '#2779e4',
+    stations: [
+      { id: 0, name: "Shivaji Bridge Kolhapur",   lat: 16.7060, lon: 74.2171, elev: 567, river: 'panchganga' },
+      { id: 1, name: "Tavde Hotel Kolhapur",   lat: 16.7121, lon: 74.2803, elev: 558, river: 'panchganga' },
+    ]
+  },
+  warna: {
+    label: 'Warna',
+    color: '#2e7d32',
+    stations: [
+      { id: 2, name: "Nilewadi",           lat: 16.8833, lon: 74.3833, elev: 550, river: 'warna' },
+      { id: 3, name: "Bhadole",   lat: 16.8741, lon: 74.3450, elev: 566, river: 'warna' },
+    ]
+  },
+  krishna: {
+    label: 'Krishna',
+    color: '#e65100',
+    stations: [
+      { id: 4, name: "Panchganga before confluence", lat: 16.7052, lon: 74.5952, elev: 551, river: 'krishna' },
+      { id: 5, name: "Krishna befor Confluence",     lat: 16.7001, lon: 74.6201, elev: 555, river: 'krishna' },
+    ]
+  }
+};
+
+// Flatten all stations into one array (preserving ids)
+const STATIONS = [
+  ...RIVERS.panchganga.stations,
+  ...RIVERS.warna.stations,
+  ...RIVERS.krishna.stations,
+];
+
+// Discharge thresholds (m³/s) — set based on Panchganga historical data
+// Low < 150, Moderate 150–400, High > 400
+const THRESH_MOD  = 150;
+const THRESH_HIGH = 1000;
+
+let stationData = [];   // { station, dates, discharge, mean, max, min }
+let activeStation = null;
+let mainChart = null;
+let currentChartMode = 'discharge';
+
+// ───────────────────────────────────────────────
+// INIT MAP
+// ───────────────────────────────────────────────
+const map = L.map('monitor-map').setView([16.740, 74.390], 11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution:'© OpenStreetMap'
+}).addTo(map);
+
+const markers = [];
+
+function riverColor(river) {
+  return RIVERS[river]?.color || '#888';
+}
+
+function riskColor(val) {
+  if (val === null || val === undefined || isNaN(val)) return '#aaa';
+  if (val >= THRESH_HIGH) return '#d93025';
+  if (val >= THRESH_MOD)  return '#e67e22';
+  return '#1a8a4a';
+}
+
+function riskLabel(val) {
+  if (val === null || val === undefined || isNaN(val)) return 'N/A';
+  if (val >= THRESH_HIGH) return 'HIGH';
+  if (val >= THRESH_MOD)  return 'MODERATE';
+  return 'LOW';
+}
+
+STATIONS.forEach((s, i) => {
+  const rCol = riverColor(s.river);
+  const circle = L.circleMarker([s.lat, s.lon], {
+    radius: 12, color: rCol, weight: 3,
+    fillColor: '#888', fillOpacity: 0.9
+  }).addTo(map);
+
+  circle.bindTooltip(
+    `<b>${s.name}</b><br><span style="color:${rCol};font-weight:600">${RIVERS[s.river]?.label} River</span><br>Loading...`,
+    {permanent:false}
+  );
+  circle.on('click', () => selectStation(i));
+  markers.push(circle);
+});
+
+// ───────────────────────────────────────────────
+// FETCH DATA FOR ONE STATION
+// ───────────────────────────────────────────────
+async function fetchStation(s) {
+  const url = `https://flood-api.open-meteo.com/v1/flood`
+    + `?latitude=${s.lat}&longitude=${s.lon}`
+    + `&daily=river_discharge,river_discharge_mean,river_discharge_max,river_discharge_min`
+    + `&forecast_days=14`
+    + `&models=seamless_v4`
+    + `&timezone=Asia%2FKolkata`;
+
+  const res  = await fetch(url);
+  const json = await res.json();
+  const d    = json.daily;
+
+  return {
+    station:   s,
+    dates:     d.time,
+    discharge: d.river_discharge,
+    mean:      d.river_discharge_mean,
+    max:       d.river_discharge_max,
+    min:       d.river_discharge_min,
+  };
+}
+
+// ───────────────────────────────────────────────
+// LOAD ALL STATIONS
+// ───────────────────────────────────────────────
+async function loadAllStations() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  document.getElementById('lastUpdated').textContent = 'Refreshing...';
+
+  renderStationCards(null); // show loading state
+
+  try {
+    const results = await Promise.all(STATIONS.map(s => fetchStation(s)));
+    stationData = results;
+    renderStationCards(results);
+    updateMarkers(results);
+    renderTable(results);
+    buildAlerts(results);
+
+    const now = new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'});
+    document.getElementById('lastUpdated').textContent = `Last updated: ${now}`;
+
+    // Auto-select first station
+    if (activeStation === null) selectStation(0);
+    else selectStation(activeStation);
+
+  } catch(e) {
+    document.getElementById('lastUpdated').textContent = '⚠️ Error fetching data. Check connection.';
+    console.error(e);
+  }
+
+  btn.classList.remove('spinning');
+}
+
+// ───────────────────────────────────────────────
+// RENDER STATION CARDS — grouped by river
+// ───────────────────────────────────────────────
+function renderStationCards(data) {
+  ['panchganga','warna','krishna'].forEach(rKey => {
+    const grid = document.getElementById(`cards-${rKey}`);
+    if (!grid) return;
+    grid.innerHTML = '';
+    const riverStations = RIVERS[rKey].stations;
+
+    riverStations.forEach(s => {
+      const i = s.id;
+      const card = document.createElement('div');
+      card.className = 'scard';
+      card.id = `scard-${i}`;
+      card.onclick = () => selectStation(i);
+
+      if (!data) {
+        card.innerHTML = `
+          <div class="scard-name">${s.name}</div>
+          <div class="scard-coords">${s.lat}, ${s.lon}</div>
+          <div class="scard-loading">⏳ Fetching...</div>`;
+      } else {
+        const d = data[i];
+        const today = d.discharge?.[0];
+        const rl = riskLabel(today);
+        const badgeClass = rl==='HIGH'?'badge-high':rl==='MODERATE'?'badge-mod':rl==='N/A'?'badge-na':'badge-low';
+        const riskClass  = rl==='HIGH'?'risk-high':rl==='MODERATE'?'risk-mod':rl==='N/A'?'':' risk-low';
+
+        card.className = `scard${riskClass}`;
+        card.onclick = () => selectStation(i);
+        card.innerHTML = `
+          <div class="scard-name">${s.name}</div>
+          <div class="scard-coords">${s.lat}°N, ${s.lon}°E</div>
+          <div class="scard-val">${today !== null && today !== undefined ? today.toFixed(1) : '—'}</div>
+          <div class="scard-unit">m³/s today</div>
+          <span class="scard-badge ${badgeClass}">${rl}</span>`;
+      }
+      grid.appendChild(card);
+    });
+  });
+}
+
+// ───────────────────────────────────────────────
+// UPDATE MAP MARKERS
+// ───────────────────────────────────────────────
+function updateMarkers(data) {
+  data.forEach((d, i) => {
+    const today = d.discharge?.[0];
+    const col = riskColor(today);
+    const rl  = riskLabel(today);
+    const rCol = riverColor(d.station.river);
+    markers[i].setStyle({ fillColor: col, color: rCol });
+    markers[i].setTooltipContent(
+      `<b>${d.station.name}</b><br>` +
+      `<span style="color:${rCol};font-weight:600">${RIVERS[d.station.river]?.label} River</span><br>` +
+      `Discharge: ${today !== null && today !== undefined ? today.toFixed(1)+' m³/s' : 'N/A'}<br>` +
+      `Risk: <b>${rl}</b>`
+    );
+  });
+}
+
+// ───────────────────────────────────────────────
+// SELECT STATION
+// ───────────────────────────────────────────────
+function selectStation(idx) {
+  activeStation = idx;
+
+  // Highlight card
+  document.querySelectorAll('.scard').forEach((c,i) => {
+    c.classList.toggle('active', i===idx);
+  });
+
+  if (!stationData.length) return;
+  const d = stationData[idx];
+  const s = d.station;
+
+  // Side panel
+  document.getElementById('selName').textContent    = `${s.name} · ${RIVERS[s.river]?.label} River`;
+  document.getElementById('selCoords').textContent  = `${s.lat}°N, ${s.lon}°E`;
+
+  const today = d.discharge?.[0];
+  const rl    = riskLabel(today);
+  const box   = document.getElementById('riskBox');
+  box.className = `big-risk ${rl.toLowerCase()}`;
+  document.getElementById('riskLabel').textContent = rl === 'N/A' ? '—' : rl;
+  document.getElementById('riskSub').textContent = rl === 'N/A'
+    ? 'No discharge data' : `River discharge: ${today?.toFixed(1)} m³/s`;
+
+  // Stats
+  const validDischarge = (d.discharge||[]).filter(v=>v!==null);
+  const validMean      = (d.mean||[]).filter(v=>v!==null);
+  const validMax       = (d.max||[]).filter(v=>v!==null);
+  const validMin       = (d.min||[]).filter(v=>v!==null);
+
+  document.getElementById('todayDischarge').textContent = today !== null && today !== undefined ? `${today.toFixed(2)} m³/s` : '—';
+  document.getElementById('weekMean').textContent = validMean.length   ? `${avg(validMean.slice(0,7)).toFixed(2)} m³/s` : '—';
+  document.getElementById('weekMax').textContent  = validMax.length    ? `${Math.max(...validMax.slice(0,7)).toFixed(2)} m³/s` : '—';
+  document.getElementById('weekMin').textContent  = validMin.length    ? `${Math.min(...validMin.slice(0,7)).toFixed(2)} m³/s` : '—';
+
+  // Chart
+  document.getElementById('chartSubtitle').textContent = `14-day forecast for ${s.name}`;
+  renderChart(d, currentChartMode);
+
+  // Map pan
+  map.setView([s.lat, s.lon], 12, {animate:true});
+}
+
+function avg(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length }
+
+// ───────────────────────────────────────────────
+// CHART
+// ───────────────────────────────────────────────
+function switchChart(mode, btn) {
+  currentChartMode = mode;
+  document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if (stationData.length && activeStation !== null) renderChart(stationData[activeStation], mode);
+  else if (mode === 'all' && stationData.length) renderAllChart();
+}
+
+function renderChart(d, mode) {
+  if (mainChart) { mainChart.destroy(); mainChart = null; }
+  const ctx = document.getElementById('discharge-chart').getContext('2d');
+  const labels = d.dates || [];
+
+  if (mode === 'all') { renderAllChart(); return; }
+
+  if (mode === 'range') {
+    mainChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Max Discharge',
+            data: d.max,
+            borderColor: '#d93025',
+            backgroundColor: 'rgba(217,48,37,0.08)',
+            fill: '+1',
+            tension: 0.4, pointRadius: 3, borderWidth: 2
+          },
+          {
+            label: 'Mean Discharge',
+            data: d.mean,
+            borderColor: '#2779e4',
+            backgroundColor: 'rgba(39,121,228,0.1)',
+            fill: false,
+            tension: 0.4, pointRadius: 3, borderWidth: 2.5
+          },
+          {
+            label: 'Min Discharge',
+            data: d.min,
+            borderColor: '#1a8a4a',
+            backgroundColor: 'rgba(26,138,74,0.08)',
+            fill: false,
+            tension: 0.4, pointRadius: 3, borderWidth: 2
+          }
+        ]
+      },
+      options: chartOptions('River Discharge Range (m³/s)')
+    });
+  } else {
+    mainChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'River Discharge (m³/s)',
+          data: d.discharge,
+          backgroundColor: d.discharge.map(v => {
+            if (v === null) return '#ddd';
+            if (v >= THRESH_HIGH) return 'rgba(217,48,37,0.75)';
+            if (v >= THRESH_MOD)  return 'rgba(230,126,34,0.75)';
+            return 'rgba(26,138,74,0.75)';
+          }),
+          borderRadius: 4, borderSkipped: false,
+        }]
+      },
+      options: {
+        ...chartOptions('River Discharge (m³/s)'),
+        plugins: {
+          ...chartOptions().plugins,
+          annotation: {
+            annotations: {
+              high: { type:'line', yMin:THRESH_HIGH, yMax:THRESH_HIGH, borderColor:'#d93025', borderWidth:2, borderDash:[6,3], label:{content:'High Threshold',display:true,position:'end',color:'#d93025',font:{size:11}}},
+              mod:  { type:'line', yMin:THRESH_MOD,  yMax:THRESH_MOD,  borderColor:'#e67e22', borderWidth:2, borderDash:[6,3], label:{content:'Moderate Threshold',display:true,position:'end',color:'#e67e22',font:{size:11}}}
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+function renderAllChart() {
+  if (mainChart) { mainChart.destroy(); mainChart = null; }
+  if (!stationData.length) return;
+  const ctx = document.getElementById('discharge-chart').getContext('2d');
+  const riverColors = {panchganga:'#2779e4', warna:'#2e7d32', krishna:'#e65100'};
+  mainChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: stationData[0].dates || [],
+      datasets: stationData.map((d) => ({
+        label: d.station.name,
+        data: d.discharge,
+        borderColor: riverColors[d.station.river] || '#888',
+        backgroundColor: 'transparent',
+        tension: 0.4, pointRadius: 3, borderWidth: 2
+      }))
+    },
+    options: chartOptions('All Stations — River Discharge (m³/s)')
+  });
+}
+
+function chartOptions(title='') {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position:'top', labels:{ font:{family:'Outfit',size:12}, boxWidth:12 }},
+      tooltip: { mode:'index', intersect:false }
+    },
+    scales: {
+      x: { ticks:{ font:{family:'Outfit',size:10}, maxRotation:45 }, grid:{display:false}},
+      y: {
+        title: { display:!!title, text:title, font:{family:'Outfit',size:11} },
+        ticks: { font:{family:'Outfit',size:11} },
+        grid: { color:'rgba(0,0,0,0.05)' }
+      }
+    }
+  };
+}
+
+// ───────────────────────────────────────────────
+// TABLE
+// ───────────────────────────────────────────────
+function renderTable(data) {
+  const tbody = document.getElementById('stationTable');
+  tbody.innerHTML = '';
+  data.forEach(d => {
+    const today = d.discharge?.[0];
+    const maxV  = d.max ? Math.max(...d.max.filter(v=>v!==null)) : null;
+    const rl    = riskLabel(today);
+    const chipStyle = rl==='HIGH'
+      ? 'background:#fdecea;color:#d93025'
+      : rl==='MODERATE'
+        ? 'background:#fff3e0;color:#e67e22'
+        : rl==='LOW'
+          ? 'background:#e6f7ee;color:#1a8a4a'
+          : 'background:#f5f5f5;color:#999';
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${d.station.name}</strong></td>
+      <td style="font-size:.8rem;color:var(--muted)">${d.station.lat}°N, ${d.station.lon}°E</td>
+      <td>${today !== null && today !== undefined ? today.toFixed(2) : '—'}</td>
+      <td>${maxV !== null ? maxV.toFixed(2) : '—'}</td>
+      <td><span class="risk-chip" style="${chipStyle}">${rl}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ───────────────────────────────────────────────
+// ALERTS
+// ───────────────────────────────────────────────
+function buildAlerts(data) {
+  const list = document.getElementById('alertList');
+  list.innerHTML = '';
+
+  const highStations = data.filter(d => {
+    const v = d.discharge?.[0];
+    return v !== null && v >= THRESH_HIGH;
+  });
+  const modStations = data.filter(d => {
+    const v = d.discharge?.[0];
+    return v !== null && v >= THRESH_MOD && v < THRESH_HIGH;
+  });
+
+  if (highStations.length === 0 && modStations.length === 0) {
+    list.innerHTML = `
+      <div class="alert-item">
+        <span class="alert-icon">✅</span>
+        <div class="alert-text"><strong>All Clear</strong><span>All stations are below flood threshold levels.</span></div>
+      </div>`;
+  }
+
+  highStations.forEach(d => {
+    const v = d.discharge?.[0];
+    list.innerHTML += `
+      <div class="alert-item">
+        <span class="alert-icon">🔴</span>
+        <div class="alert-text">
+          <strong>${d.station.name} — HIGH RISK</strong>
+          <span>Discharge: ${v?.toFixed(1)} m³/s — Exceeds flood threshold (>${THRESH_HIGH} m³/s)</span>
+        </div>
+      </div>`;
+  });
+
+  modStations.forEach(d => {
+    const v = d.discharge?.[0];
+    list.innerHTML += `
+      <div class="alert-item">
+        <span class="alert-icon">🟡</span>
+        <div class="alert-text">
+          <strong>${d.station.name} — MODERATE</strong>
+          <span>Discharge: ${v?.toFixed(1)} m³/s — Above normal, monitor closely</span>
+        </div>
+      </div>`;
+  });
+
+  // Peak forecast alert
+  data.forEach(d => {
+    if (!d.discharge) return;
+    const peakIdx = d.discharge.reduce((bi,v,i,a) => v > (a[bi]||0) ? i : bi, 0);
+    const peakVal = d.discharge[peakIdx];
+    const peakDate = d.dates?.[peakIdx];
+    if (peakVal >= THRESH_MOD) {
+      list.innerHTML += `
+        <div class="alert-item">
+          <span class="alert-icon">📅</span>
+          <div class="alert-text">
+            <strong>${d.station.name} — Peak Forecast</strong>
+            <span>Peak discharge of ${peakVal?.toFixed(1)} m³/s expected on ${peakDate}</span>
+          </div>
+        </div>`;
+    }
+  });
+}
+
+// ───────────────────────────────────────────────
+// NAV HELPERS
+// ───────────────────────────────────────────────
+function go(url){ window.location.href=url; }
+function toggleDropdown(){
+  let m=document.getElementById("dropdownMenu");
+  m.style.display=(m.style.display==="block")?"none":"block";
+}
+window.onclick=function(e){
+  if(!e.target.matches('.dropbtn')){
+    let m=document.getElementById("dropdownMenu");
+    if(m) m.style.display="none";
+  }
+}
+
+// ───────────────────────────────────────────────
+// START
+// ───────────────────────────────────────────────
+loadAllStations();
+// Auto-refresh every 30 minutes
+setInterval(loadAllStations, 30 * 60 * 1000);
+</script>
+</body>
+</html>

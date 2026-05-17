@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Analysis</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{margin:0;font-family:'Segoe UI';background:#eef3f9;}
+
+.site-title{
+text-align:center;
+font-size:28px;
+font-weight:bold;
+color:#0b3d91;
+padding:15px;
+background:white;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.tabs{
+display:flex;
+justify-content:center;
+align-items:center;
+background:#1e5bb8;
+gap:10px;
+}
+
+.tabs button{
+padding:12px 18px;
+border:none;
+background:transparent;
+color:white;
+cursor:pointer;
+font-size:14px;
+}
+
+.tabs button:hover{background:#163f82;}
+
+.dropdown{position:relative;}
+
+.dropdown-content{
+display:none;
+position:absolute;
+top:45px;
+background:white;
+min-width:220px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+border-radius:8px;
+z-index:1000;
+}
+
+.dropdown-content a{
+display:block;
+padding:10px;
+color:black;
+text-decoration:none;
+}
+
+.dropdown-content a:hover{
+background:#eef3f9;
+}
+
+.card{
+background:white;
+padding:20px;
+margin:20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+#map{height:450px;}
+</style>
+</head>
+
+<body>
+
+<div class="site-title">
+Daksh Kolhapur – Flood Risk Decision Support System
+</div>
+
+<div class="tabs">
+
+<button onclick="go('/')">Home</button>
+<button onclick="go('/analysis')">Analysis</button>
+<button onclick="go('/coord')">Coordinate</button>
+<button onclick="go('/flood_dashboard')">Flood Dashboard</button>
+<button onclick="go('/flood_monitor')">Flood Monitor</button>
+<button onclick="go('/rainfall')">Rainfall</button>
+
+<div class="dropdown">
+<button onclick="toggleDropdown()">Previous Flood Events ⬇</button>
+
+<div id="dropdownMenu" class="dropdown-content">
+<a href="/previous/Kolhapur_Flood_2005_Report.pdf" target="_blank">📄 2005 Flood</a>
+<a href="/previous/Kolhapur_flood_2019_Report.pdf" target="_blank">📄 2019 Flood</a>
+<a href="/previous/Kolhapur_Flood_2021_Report.pdf" target="_blank">📄 2021 Flood</a>
+</div>
+</div>
+
+<button onclick="go('/guidelines_page')">Guidelines</button>
+<button onclick="go('/training')">Training Guide</button>
+
+</div>
+
+<!-- MAP + PIE -->
+<div class="card">
+<div style="display:grid;grid-template-columns:65% 35%;gap:15px;">
+<div><div id="map"></div></div>
+
+<!-- 🔥 HIDDEN INITIALLY -->
+<div>
+<canvas id="pieChart" style="display:none;"></canvas>
+</div>
+
+</div>
+</div>
+
+<!-- AREA SUMMARY -->
+<div class="card">
+<h3>Flood Risk Area Summary</h3>
+
+<p><b>Total Area:</b> <span id="totalArea">768,500</span> ha</p>
+<p style="color:green;"><b>Low Risk:</b> <span id="lowArea">402932.235</span> ha</p>
+<p style="color:orange;"><b>Medium Risk:</b> <span id="mediumArea">350213.135</span> ha</p>
+<p style="color:red;"><b>High Risk:</b> <span id="highArea">15354.630</span> ha</p>
+
+</div>
+
+<div class="card">
+<h3>Taluka-wise Flood Risk</h3>
+<canvas id="barChart"></canvas>
+</div>
+
+<script>
+function go(url){window.location.href=url;}
+
+function toggleDropdown(){
+let m=document.getElementById("dropdownMenu");
+m.style.display=(m.style.display=="block")?"none":"block";
+}
+
+window.onclick=function(e){
+if(!e.target.matches('.dropdown button')){
+let m=document.getElementById("dropdownMenu");
+if(m) m.style.display="none";
+}
+}
+
+// ================= MAP =================
+var map=L.map('map').setView([16.7,74.3],9);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+fetch('/raster').then(r=>r.json()).then(d=>{
+L.imageOverlay(d.image,d.bounds,{opacity:0.5}).addTo(map);
+});
+
+fetch('/taluka').then(r=>r.json()).then(d=>{
+L.geoJSON(d).addTo(map);
+});
+
+// ================= PIE =================
+var pie=new Chart(document.getElementById("pieChart"),{
+type:'pie',
+data:{labels:["Low","Medium","High"],datasets:[{data:[0,0,0]}]}
+});
+
+// ================= BAR =================
+fetch('/taluka_stats').then(r=>r.json()).then(data=>{
+let labels=[],low=[],med=[],high=[];
+data.forEach(t=>{
+labels.push(t.taluka);
+low.push(t.low);
+med.push(t.medium);
+high.push(t.high);
+});
+
+new Chart(document.getElementById("barChart"),{
+type:'bar',
+data:{
+labels:labels,
+datasets:[
+{label:"Low",data:low,backgroundColor:"green"},
+{label:"Medium",data:med,backgroundColor:"orange"},
+{label:"High",data:high,backgroundColor:"red"}
+]
+}
+});
+});
+
+// ================= CLICK =================
+map.on('click',function(e){
+fetch('/analyze',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({lat:e.latlng.lat,lon:e.latlng.lng})
+})
+.then(r=>r.json()).then(d=>{
+
+// 🔥 SHOW PIE
+document.getElementById("pieChart").style.display="block";
+
+// UPDATE PIE
+pie.data.datasets[0].data=[d.low,d.medium,d.high];
+pie.update();
+
+L.popup().setLatLng(e.latlng)
+.setContent(`<b>${d.village}, ${d.taluka}</b><br>Risk: ${d.risk}`)
+.openOn(map);
+});
+});
+
+// ================= LOAD AREA =================
+window.onload=function(){
+
+fetch('/total_area')
+.then(res=>res.json())
+.then(d=>{
+document.getElementById("totalArea").innerText=d.total.toFixed(1);
+document.getElementById("lowArea").innerText=d.low.toFixed(1);
+document.getElementById("mediumArea").innerText=d.medium.toFixed(1);
+document.getElementById("highArea").innerText=d.high.toFixed(1);
+})
+.catch(err=>{
+console.log("Error:",err);
+});
+
+}
+</script>
+
+</body>
+</html>

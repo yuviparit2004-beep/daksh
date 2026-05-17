@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Coordinate Analysis</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+body{margin:0;font-family:'Segoe UI';background:#eef3f9;}
+
+/* HEADER */
+.site-title{
+text-align:center;
+font-size:28px;
+font-weight:bold;
+color:#0b3d91;
+padding:15px;
+background:white;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.tabs{
+display:flex;
+justify-content:center;
+align-items:center;
+background:#1e5bb8;
+gap:10px;
+}
+
+.tabs button{
+padding:12px 18px;
+border:none;
+background:transparent;
+color:white;
+cursor:pointer;
+font-size:14px;
+}
+.tabs button:hover{background:#163f82;}
+
+.dropdown{position:relative;}
+
+.dropdown-content{
+display:none;
+position:absolute;
+top:45px;
+background:white;
+min-width:220px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+border-radius:8px;
+}
+
+.dropdown-content a{
+display:block;
+padding:10px;
+color:black;
+text-decoration:none;
+}
+.dropdown-content a:hover{background:#eef3f9;}
+
+.container{
+display:grid;
+grid-template-columns:35% 65%;
+gap:20px;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:25px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+text-align:center;
+}
+
+input{
+padding:10px;
+margin:10px;
+width:90%;
+}
+
+button{
+padding:10px 15px;
+background:#0b3d91;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+button:hover{background:#163f82;}
+
+#resultBox{
+margin-top:15px;
+padding:10px;
+background:#eef3f9;
+border-radius:8px;
+}
+
+#map{
+height:500px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+
+<body>
+
+<div class="site-title">
+Daksh Kolhapur – Flood Risk Decision Support System
+</div>
+
+<div class="tabs">
+<button onclick="go('/')">Home</button>
+<button onclick="go('/analysis')">Analysis</button>
+<button onclick="go('/coord')">Coordinate</button>
+<button onclick="go('/flood_dashboard')">Flood Dashboard</button>
+<button onclick="go('/flood_monitor')">Flood Monitor</button>
+<button onclick="go('/rainfall')">Rainfall</button>
+
+<div class="dropdown">
+<button onclick="toggleDropdown()">Previous Flood Events ⬇</button>
+<div id="dropdownMenu" class="dropdown-content">
+<a href="/previous/Kolhapur_Flood_2005_Report.pdf" target="_blank">2005</a>
+<a href="/previous/Kolhapur_flood_2019_Report.pdf" target="_blank">2019</a>
+<a href="/previous/Kolhapur_Flood_2021_Report.pdf" target="_blank">2021</a>
+</div>
+</div>
+
+<button onclick="go('/guidelines_page')">Guidelines</button>
+<button onclick="go('/training')">Training Guide</button>
+</div>
+
+<div class="container">
+
+<div class="card">
+<h2>📍 Coordinate Analysis</h2>
+
+<input id="lat" placeholder="Latitude">
+<input id="lon" placeholder="Longitude">
+
+<button onclick="analyze()">Analyze</button>
+
+<div id="resultBox" style="display:none;">
+<p id="res"></p>
+<button onclick="download()">Download Report</button>
+</div>
+</div>
+
+<div id="map"></div>
+
+</div>
+
+<script>
+function go(url){window.location.href=url;}
+
+function toggleDropdown(){
+let m=document.getElementById("dropdownMenu");
+m.style.display=(m.style.display=="block")?"none":"block";
+}
+
+var map=L.map('map').setView([16.7,74.3],9);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+var marker;
+var dataRes = null;
+
+// ✅ ANALYZE FUNCTION
+function analyze(){
+
+let latVal=parseFloat(lat.value);
+let lonVal=parseFloat(lon.value);
+
+if(isNaN(latVal)||isNaN(lonVal)){
+alert("Enter valid coordinates");
+return;
+}
+
+fetch('/analyze',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({lat:latVal,lon:lonVal})
+})
+.then(r=>r.json())
+.then(d=>{
+
+// STORE DATA
+dataRes = d;
+
+// SHOW RESULT
+document.getElementById("resultBox").style.display="block";
+
+let color = d.risk=="High" ? "red" : d.risk=="Medium" ? "orange" : "green";
+
+document.getElementById("res").innerHTML =
+`<span style="color:${color};font-weight:bold;">
+📍 ${d.village}, ${d.taluka}<br>
+🌊 Risk: ${d.risk}
+</span>`;
+
+// MARKER
+if(marker) map.removeLayer(marker);
+
+marker=L.marker([latVal,lonVal]).addTo(map)
+.bindPopup(`${d.village}<br>${d.risk}`)
+.openPopup();
+
+map.setView([latVal,lonVal],12);
+
+// 🔥 REMOVE OLD LAYERS
+if(talukaLayer) map.removeLayer(talukaLayer);
+if(villageLayer) map.removeLayer(villageLayer);
+
+// 🔵 LOAD TALUKA (BOLD BLUE)
+fetch('/taluka')
+.then(r=>r.json())
+.then(data=>{
+talukaLayer = L.geoJSON(data,{
+style:{
+color:"#0047AB",
+weight:2
+}
+}).addTo(map);
+});
+
+// 🟢 LOAD VILLAGE (LIGHT GREEN)
+fetch('/village')
+.then(r=>r.json())
+.then(data=>{
+villageLayer = L.geoJSON(data,{
+style:{
+color:"#00aa00",
+weight:1
+}
+}).addTo(map);
+});
+
+});
+}
+// 🔥 STORE DATA
+dataRes = d;
+
+// 🔥 SHOW RESULT
+document.getElementById("resultBox").style.display="block";
+
+let color = d.risk=="High" ? "red" : d.risk=="Medium" ? "orange" : "green";
+
+document.getElementById("res").innerHTML =
+`<span style="color:${color};font-weight:bold;">
+📍 ${d.village}, ${d.taluka}<br>
+🌊 Risk: ${d.risk}
+</span>`;
+
+// MARKER
+if(marker) map.removeLayer(marker);
+
+marker=L.marker([latVal,lonVal]).addTo(map)
+.bindPopup(`${d.village}<br>${d.risk}`)
+.openPopup();
+
+map.setView([latVal,lonVal],12);
+
+// ✅ DOWNLOAD FUNCTION
+function download(){
+
+if(!dataRes){
+alert("Run analysis first");
+return;
+}
+
+fetch('/report',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(dataRes)
+})
+.then(r=>r.blob())
+.then(b=>{
+let a=document.createElement('a');
+a.href=URL.createObjectURL(b);
+a.download="Flood_Report.pdf";
+a.click();
+});
+}
+
+</script>
+
+</body>
+</html>

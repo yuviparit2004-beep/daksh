@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Flood DSS - Home</title>
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI';
+background:#eef3f9;
+}
+
+/* TITLE */
+.site-title{
+text-align:center;
+font-size:28px;
+font-weight:bold;
+color:#951d1d;
+padding:15px;
+background:rgba(255, 255, 255, 0.069);
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* TABS */
+.tabs{
+display:flex;
+justify-content:center;
+align-items:center; /* ✅ FIX */
+background:#1f5baa;
+gap:10px; /* ✅ spacing */
+}
+
+.tabs button{
+padding:12px 18px;
+border:none;
+background:transparent;
+color:rgb(255, 255, 255);
+cursor:pointer;
+font-size:14px;
+}
+
+.tabs button:hover{
+background:#163f82;
+}
+
+/* DROPDOWN */
+.dropdown{
+position:relative;
+}
+
+.dropbtn{
+padding:12px 18px;
+border:none;
+background:transparent;
+color:white;
+cursor:pointer;
+font-size:14px;
+}
+
+.dropdown-content{
+display:none;
+position:absolute;
+top:45px; /* ✅ FIX POSITION */
+left:0;
+background:white;
+min-width:220px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+border-radius:8px;
+z-index:1000;
+}
+
+.dropdown-content a{
+display:block;
+padding:10px;
+color:black;
+text-decoration:none;
+}
+
+.dropdown-content a:hover{
+background:#eef3f9;
+}
+
+/* HERO */
+.hero{
+height:300px;
+background:url("static/flood2.gif") center/cover no-repeat;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+}
+
+.hero h1{
+color:white;
+background:rgba(0,0,0,0.5);
+padding:20px;
+border-radius:10px;
+}
+
+/* CARD */
+.card{
+background:white;
+padding:30px;
+margin:30px auto;
+width:80%;
+border-radius:10px;
+text-align:center;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* FEATURES */
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+width:85%;
+margin:auto;
+}
+
+.feature{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+text-align:center;
+}
+
+.feature:hover{
+transform:scale(1.03);
+transition:0.3s;
+}
+
+/* BUTTON */
+.btn{
+padding:10px 15px;
+background:#0b3d91;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+.btn:hover{
+background:#163f82;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- TITLE -->
+<div class="site-title">
+Daksh Kolhapur – Flood Risk Decision Support System
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+
+<button onclick="go('/')">Home</button>
+<button onclick="go('/analysis')">Analysis</button>
+<button onclick="go('/coord')">Coordinate</button>
+<button onclick="go('/flood_dashboard')">Flood Dashboard</button>
+<button onclick="go('/flood_monitor')">Flood Monitor</button>
+<button onclick="go('/rainfall')">Rainfall</button>
+
+<!-- ✅ CORRECT DROPDOWN -->
+<div class="dropdown">
+<button class="dropbtn" onclick="toggleDropdown()">Previous Flood Events ⬇</button>
+
+<div id="dropdownMenu" class="dropdown-content">
+<a href="/previous/Kolhapur_Flood_2005_Report.pdf" target="_blank">📄 2005 Flood</a>
+<a href="/previous/Kolhapur_flood_2019_Report.pdf" target="_blank">📄 2019 Flood</a>
+<a href="/previous/Kolhapur_Flood_2021_Report.pdf" target="_blank">📄 2021 Flood</a>
+</div>
+</div>
+
+<!-- ✅ FIXED POSITION -->
+<button onclick="go('/guidelines_page')">Guidelines</button>
+<button onclick="go('/training')">Training Guide</button>
+
+</div>
+
+<!-- HERO -->
+<div class="hero">
+<h1>Flood Risk Decision Support System<br>Kolhapur District</h1>
+</div>
+
+<!-- INTRO -->
+<div class="card">
+<h2>About the System</h2>
+<p>
+This system analyzes flood-prone areas in Kolhapur using GIS,
+helping in disaster management and planning.
+</p>
+</div>
+
+<!-- FEATURES -->
+<div class="grid">
+
+<div class="feature">
+<h3>🌊 Flood Analysis</h3>
+<p>View flood risk zones and map layers.</p>
+<button class="btn" onclick="go('/analysis')">Open</button>
+</div>
+
+<div class="feature">
+<h3>Flood Monitor</h3>
+<p>Check live flood data and alerts.</p>
+<button class="btn" onclick="go('/flood_monitor')">View</button>
+</div>
+
+<div class="feature">
+<h3>📍 Coordinate Analysis</h3>
+<p>Check flood risk at any location.</p>
+<button class="btn" onclick="go('/coord')">Analyze</button>
+</div>
+
+<div class="feature">
+<h3>Panchganga Flood Analysis</h3>
+<p>Explore Kolhapur city flood trends</p>
+<button class="btn" onclick="go('/flood_dashboard')">Explore</button>
+</div>
+
+<div class="feature">
+<h3>🌧 Rainfall Dashboard</h3>
+<p>Explore rainfall trends and maps.</p>
+<button class="btn" onclick="go('/rainfall')">View</button>
+</div>
+
+<div class="feature">
+<h3>Training Guide</h3>
+<p>Explore training resources and guides.</p>
+<button class="btn" onclick="go('/training')">Visit</button>
+</div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="card">
+<p>© 2026 Daksh Kolhapur | Flood Risk DSS</p>
+</div>
+
+<script>
+function go(url){
+window.location.href=url;
+}
+
+function toggleDropdown() {
+let menu = document.getElementById("dropdownMenu");
+
+menu.style.display = (menu.style.display === "block") ? "none" : "block";
+}
+
+window.onclick = function(e) {
+if (!e.target.matches('.dropbtn')) {
+let menu = document.getElementById("dropdownMenu");
+if(menu) menu.style.display = "none";
+}
+}
+</script>
+
+</body>
+</html>

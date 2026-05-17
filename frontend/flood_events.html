@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Previous Flood Events</title>
+<style>
+body{font-family:'Segoe UI';background:#eef3f9;margin:0;}
+.tabs{display:flex;justify-content:center;background:#1e5bb8;}
+.tabs button{padding:12px 18px;border:none;background:transparent;color:white;}
+.tabs button:hover{background:#163f82;}
+.card{background:white;padding:20px;margin:20px;border-radius:10px;}
+</style>
+</head>
+
+<body>
+
+<div class="tabs">
+<button onclick="go('/')">Home</button>
+<button onclick="go('/analysis')">Analysis</button>
+<button onclick="go('/coord')">Coordinate</button>
+<button onclick="go('/rainfall')">Rainfall</button>
+<button onclick="go('/flood_events')">Previous Flood Events</button>
+<button onclick="go('/guidelines_page')">Guidelines</button>
+</div>
+
+<div class="card">
+<h2>Previous Flood Events - Kolhapur</h2>
+<ul>
+<li><b>2005 Flood:</b> Severe flood due to heavy rainfall and dam overflow</li>
+<li><b>2019 Flood:</b> Major flooding impacting villages and agriculture</li>
+<li><b>2021 Flood:</b> Localized flooding in low-lying areas</li>
+</ul>
+</div>
+
+<script>
+function go(url){window.location.href=url;}
+</script>
+
+</body>
+</html>

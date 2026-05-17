@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Flood Preparedness Guide – Daksh Kolhapur</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:#eef4ff;color:#1a2340;line-height:1.7;overflow-x:hidden}
+:root{
+  --navy:#08172e;--dark:#0d2349;--mid:#1455a8;--bright:#2779e4;
+  --light:#d6e8ff;--accent:#f0a500;--danger:#d93025;--success:#1a8a4a;
+  --bg:#eef4ff;--muted:#5a6580;--r:12px;
+}
+
+/* NAV */
+nav{
+  position:sticky;top:0;z-index:999;
+  background:rgba(8,23,46,0.97);backdrop-filter:blur(16px);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 60px;height:62px;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(240,165,0,.5)}60%{box-shadow:0 0 0 7px rgba(240,165,0,0)}}
+.nav-brand span{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:#fff;letter-spacing:.05em}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{color:rgba(255,255,255,.6);text-decoration:none;font-size:.87rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-pill{background:var(--accent);color:var(--dark);padding:8px 22px;border-radius:100px;font-weight:700;font-size:.84rem;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.nav-pill:hover{transform:scale(1.04);box-shadow:0 6px 20px rgba(240,165,0,.35)}
+
+/* HERO */
+.hero{
+  display:grid;grid-template-columns:1fr 1fr;min-height:90vh;
+  background:linear-gradient(135deg,var(--navy) 0%,#0b1f52 55%,#163d91 100%);
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='0.025'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-left{padding:80px 60px 80px 80px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;width:fit-content;
+  background:rgba(240,165,0,.15);border:1px solid rgba(240,165,0,.35);
+  padding:6px 18px;border-radius:100px;
+  font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:26px;
+}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(2.4rem,3.5vw,4rem);font-weight:800;color:#fff;line-height:1.1;margin-bottom:22px}
+.hero h1 em{color:var(--accent);font-style:normal}
+.hero-sub{font-size:1.05rem;color:rgba(255,255,255,.7);max-width:420px;margin-bottom:40px}
+.hero-btns{display:flex;gap:14px}
+.btn-gold{background:var(--accent);color:var(--dark);padding:14px 36px;border-radius:100px;font-weight:700;font-size:.95rem;text-decoration:none;transition:transform .15s,box-shadow .15s;display:inline-block}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(240,165,0,.35)}
+.btn-ghost{border:2px solid rgba(255,255,255,.3);color:#fff;padding:14px 36px;border-radius:100px;font-weight:600;font-size:.95rem;text-decoration:none;transition:all .2s;display:inline-block}
+.btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.hero-stats{display:flex;margin-top:52px;padding-top:36px;border-top:1px solid rgba(255,255,255,.1)}
+.hstat{flex:1;padding-right:28px;border-right:1px solid rgba(255,255,255,.1);margin-right:28px}
+.hstat:last-child{border-right:none;margin-right:0}
+.hstat-n{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:var(--accent)}
+.hstat-l{font-size:.74rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.hero-right{position:relative;overflow:hidden}
+.hero-right img{width:100%;height:100%;object-fit:cover;opacity:.5;filter:saturate(1.2)}
+.hero-right::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(to right,var(--navy) 0%,transparent 45%)}
+.hero-img-badge{position:absolute;bottom:28px;right:28px;z-index:2;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);border-radius:10px;padding:12px 18px;font-size:.75rem;color:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.1)}
+
+/* FACT BAND */
+.fact-band{background:var(--dark);padding:56px 0}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);max-width:1200px;margin:0 auto;padding:0 60px}
+.fact{text-align:center;padding:20px 24px;border-right:1px solid rgba(255,255,255,.08)}
+.fact:last-child{border-right:none}
+.fact-n{font-family:'Syne',sans-serif;font-size:2.6rem;font-weight:800;color:var(--accent)}
+.fact-l{font-size:.8rem;color:rgba(255,255,255,.45);margin-top:4px}
+
+/* LAYOUT */
+.section{padding:96px 0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 60px}
+.sec-tag{display:inline-block;background:var(--light);color:var(--mid);padding:4px 14px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.sec-head{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,2.4vw,2.6rem);font-weight:800;color:var(--dark);margin-bottom:10px}
+.sec-sub{font-size:.97rem;color:var(--muted);max-width:540px}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:#fff;border-radius:14px;box-shadow:0 2px 20px rgba(10,31,68,.08);padding:6px;margin-bottom:48px;width:fit-content}
+.tab{padding:11px 28px;border-radius:10px;font-weight:600;font-size:.88rem;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all .22s;white-space:nowrap;font-family:'Outfit',sans-serif}
+.tab:hover{color:var(--dark)}
+.tab.on{background:var(--dark);color:#fff;box-shadow:0 4px 14px rgba(13,35,73,.25)}
+.tab.on.t-during{background:var(--danger)}
+.tab.on.t-after{background:var(--success)}
+.tab.on.t-animal{background:#9a6800}
+
+/* PANELS */
+.panel{display:none}
+.panel.on{display:grid;grid-template-columns:1fr 420px;gap:56px;align-items:start}
+.panel-head{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--dark);margin-bottom:22px}
+.tips{list-style:none}
+.tips li{display:flex;align-items:flex-start;gap:14px;padding:13px 0;border-bottom:1px solid #e8edf8;font-size:.94rem}
+.tips li:last-child{border-bottom:none}
+.tico{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;margin-top:1px}
+.ib{background:var(--light);color:var(--bright)}
+.ir{background:#fdecea;color:var(--danger)}
+.ig{background:#e6f7ee;color:var(--success)}
+.iy{background:#fff8e6;color:#9a6800}
+.sub-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.sub-lbl::after{content:'';flex:1;height:1px;background:#e0e8f8}
+
+/* PANEL IMAGE */
+.pimg{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 16px 48px rgba(10,31,68,.15)}
+.pimg img{width:100%;height:400px;object-fit:cover;display:block}
+.pimg-cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(8,23,46,.88));padding:32px 22px 22px;color:#fff}
+.pimg-cap strong{display:block;font-size:.96rem;font-weight:700;margin-bottom:4px}
+.pimg-cap span{font-size:.78rem;opacity:.65}
+
+/* VIDEO */
+.vid-section{background:var(--dark);padding:96px 0}
+.vid-section .sec-tag{background:rgba(240,165,0,.15);color:var(--accent)}
+.vid-section .sec-head{color:#fff}
+.vid-section .sec-sub{color:rgba(255,255,255,.55)}
+.vid-layout{display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:start;margin-top:48px}
+.vid-wrap{position:relative;padding-bottom:56.25%;border-radius:16px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.55)}
+.vid-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none;display:block}
+.vid-sidebar{display:flex;flex-direction:column;gap:16px}
+.vcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:22px}
+.vcard h4{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:#fff;margin-bottom:8px}
+.vcard p{font-size:.82rem;color:rgba(255,255,255,.5);line-height:1.6}
+.vid-credit{font-size:.75rem;color:rgba(255,255,255,.3);text-align:center;margin-top:12px}
+#watch-btn{display:block;width:100%;padding:16px;background:var(--accent);color:var(--dark);font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;border:none;border-radius:12px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+#watch-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(240,165,0,.35)}
+#watch-btn:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+
+/* QUIZ */
+#quiz-section{display:none;padding:96px 0;background:var(--bg)}
+.quiz-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;flex-wrap:wrap;gap:16px}
+.prog-wrap{flex:1;max-width:380px}
+.prog-lbl{font-size:.75rem;color:var(--muted);margin-bottom:6px}
+.prog-bg{background:#dce8ff;height:8px;border-radius:100px;overflow:hidden}
+.prog-fill{height:100%;background:var(--bright);border-radius:100px;transition:width .4s ease;width:0%}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:40px}
+.qcard{background:#fff;border-radius:14px;padding:28px 24px;box-shadow:0 2px 16px rgba(10,31,68,.07);border-left:4px solid var(--bright)}
+.qnum{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--bright);margin-bottom:8px}
+.qtext{font-size:.95rem;font-weight:600;color:var(--dark);margin-bottom:18px;line-height:1.5}
+.opts{list-style:none;display:flex;flex-direction:column;gap:8px}
+.opts li label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:10px 14px;border-radius:8px;border:2px solid #e0e8f8;background:#f7f9ff;font-size:.87rem;transition:border-color .15s,background .15s}
+.opts li label:hover{border-color:var(--bright);background:var(--light)}
+.opts li input[type=radio]{accent-color:var(--bright);width:16px;height:16px;flex-shrink:0;margin-top:2px}
+.opts li.correct label{border-color:var(--success)!important;background:#e6f7ee!important}
+.opts li.wrong   label{border-color:var(--danger)!important;background:#fdecea!important}
+#submit-quiz{display:block;margin:0 auto;padding:16px 72px;background:var(--bright);color:#fff;font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;border:none;border-radius:100px;cursor:pointer;transition:background .2s,transform .15s}
+#submit-quiz:hover{background:var(--dark);transform:scale(1.03)}
+
+/* RESULT */
+#result-section{display:none;background:linear-gradient(135deg,var(--navy),#0e2d6b);padding:100px 0;text-align:center}
+.result-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:72px 64px;max-width:620px;margin:0 auto}
+.trophy{font-size:5rem;display:block;margin-bottom:20px}
+.result-box h2{font-family:'Syne',sans-serif;color:var(--accent);font-size:2.2rem;margin-bottom:16px}
+.result-box p{color:rgba(255,255,255,.75);font-size:1rem;margin-bottom:8px}
+.score-pill{display:inline-block;background:var(--accent);color:var(--dark);font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;padding:14px 52px;border-radius:100px;margin:24px 0}
+.res-msg{color:rgba(255,255,255,.6)!important;margin-top:12px!important}
+
+/* FOOTER */
+footer{background:#04101f;color:rgba(255,255,255,.3);padding:40px 60px;display:flex;align-items:center;justify-content:space-between;font-size:.82rem}
+.foot-brand{font-family:'Syne',sans-serif;color:rgba(255,255,255,.65);font-size:1rem;font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="pulse"></div>
+    <span>🌊 Daksh Kolhapur</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#safety">Safety Guide</a></li>
+    <li><a href="#vid-sec">Video</a></li>
+    <li><a href="#quiz-section">Quiz</a></li>
+  </ul>
+  <a href="#quiz-section" class="nav-pill">Take the Quiz →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">🌊 Daksh Kolhapur · Flood Awareness Program</div>
+    <h1>Flood <em>Preparedness</em><br/>Guide</h1>
+    <p class="hero-sub">Learn how to protect yourself, your family, and your livestock before, during, and after floods. Knowledge saves lives.</p>
+    <div class="hero-btns">
+      <a href="#safety" class="btn-gold">Start Learning ↓</a>
+      <a href="#vid-sec" class="btn-ghost">▶ Watch Video</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n">10</div><div class="hstat-l">Quiz Questions</div></div>
+      <div class="hstat"><div class="hstat-n">4</div><div class="hstat-l">Safety Phases</div></div>
+      <div class="hstat"><div class="hstat-n">30+</div><div class="hstat-l">Safety Tips</div></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img src="https://images.unsplash.com/photo-1547683905-f686c993aae5?w=1000&q=80" alt="Flood aerial view"/>
+    <div class="hero-img-badge">📍 Flood-affected region — aerial view</div>
+  </div>
+</section>
+
+<!-- FACT BAND -->
+<div class="fact-band">
+  <div class="facts">
+    <div class="fact"><div class="fact-n">1.8B</div><div class="fact-l">People at flood risk globally</div></div>
+    <div class="fact"><div class="fact-n">40%</div><div class="fact-l">Of all natural disasters are floods</div></div>
+    <div class="fact"><div class="fact-n">72 hrs</div><div class="fact-l">Critical survival window</div></div>
+    <div class="fact"><div class="fact-n">90%</div><div class="fact-l">Deaths preventable with early action</div></div>
+  </div>
+</div>
+
+<!-- SAFETY -->
+<section class="section" id="safety">
+  <div class="wrap">
+    <span class="sec-tag">📋 Safety Guidelines</span>
+    <h2 class="sec-head">Complete Flood Safety Guide</h2>
+    <p class="sec-sub" style="margin-bottom:40px">Phase-wise guidelines to protect yourself, your family, and your livestock.</p>
+
+    <div class="tabs">
+      <button class="tab on"       onclick="showTab('before',this)">🔵 Before Flood</button>
+      <button class="tab t-during" onclick="showTab('during',this)">🔴 During Flood</button>
+      <button class="tab t-after"  onclick="showTab('after', this)">🟢 After Flood</button>
+      <button class="tab t-animal" onclick="showTab('animal',this)">🐄 Livestock Safety</button>
+    </div>
+
+    <!-- BEFORE -->
+    <div class="panel on" id="p-before">
+      <div>
+        <p class="panel-head">Before the Flood Arrives</p>
+        <ul class="tips">
+          <li><span class="tico ib">💧</span>Store clean drinking water — at least 3 days' supply per person</li>
+          <li><span class="tico ib">🍱</span>Keep dry, non-perishable food in a sealed waterproof container</li>
+          <li><span class="tico ib">🔦</span>Prepare an emergency kit: torch, batteries, first aid box, medicines</li>
+          <li><span class="tico ib">📄</span>Keep important documents (Aadhaar, property papers) in a waterproof bag</li>
+          <li><span class="tico ib">🗺️</span>Know your nearest evacuation routes and local shelter locations</li>
+          <li><span class="tico ib">📱</span>Fully charge all devices and keep a power bank ready</li>
+          <li><span class="tico ib">📦</span>Move valuables, appliances, and furniture to higher floors</li>
+        </ul>
+      </div>
+      <div class="pimg">
+        <img src="https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?w=700&q=80" alt="Emergency kit"/>
+        <div class="pimg-cap"><strong>Emergency Kit Essentials</strong><span>Prepare before the monsoon season begins</span></div>
+      </div>
+    </div>
+
+    <!-- DURING -->
+    <div class="panel" id="p-during">
+      <div>
+        <p class="panel-head">During the Flood — Act Immediately</p>
+        <ul class="tips">
+          <li><span class="tico ir">⬆️</span>Move to higher ground immediately — do not wait for water to rise further</li>
+          <li><span class="tico ir">🚫</span>Never walk or drive through moving flood water, even if it looks shallow</li>
+          <li><span class="tico ir">⚡</span>Switch off electricity at the main switch before floodwater enters your home</li>
+          <li><span class="tico ir">📻</span>Listen only to official government and NDRF alerts for updates</li>
+          <li><span class="tico ir">👴</span>Help children, elderly, and disabled persons evacuate first</li>
+        </ul>
+      </div>
+      <div class="pimg">
+        <img src="https://images.unsplash.com/photo-1601134467661-3d775b999c8b?w=700&q=80" alt="Flood rescue boat"/>
+        <div class="pimg-cap"><strong>Evacuate Without Delay</strong><span>Every minute counts when floodwater is rising</span></div>
+      </div>
+    </div>
+
+    <!-- AFTER -->
+    <div class="panel" id="p-after">
+      <div>
+        <p class="panel-head">After the Flood Recedes</p>
+        <ul class="tips">
+          <li><span class="tico ig">🦠</span>Avoid any contact with remaining floodwater — it carries disease</li>
+          <li><span class="tico ig">♨️</span>Boil all drinking water before use until confirmed safe by authorities</li>
+          <li><span class="tico ig">🏠</span>Check your house for structural damage before re-entering</li>
+          <li><span class="tico ig">⚡</span>Stay well away from downed or damaged electric wires</li>
+          <li><span class="tico ig">🧹</span>Thoroughly clean and disinfect your home after floodwater recedes</li>
+        </ul>
+      </div>
+      <div class="pimg">
+        <img src="D:\Desktop/after flood" alt="Flood aftermath damage"/>
+        <div class="pimg-cap"><strong>Inspect Before You Enter</strong><span>Check structural safety and electrical systems first</span></div>
+      </div>
+    </div>
+
+    <!-- ANIMAL -->
+    <div class="panel" id="p-animal">
+      <div>
+        <p class="panel-head">Animal &amp; Livestock Safety</p>
+        <p class="sub-lbl">Before Flood</p>
+        <ul class="tips">
+          <li><span class="tico iy">🔓</span>Keep animals untied during flood alerts so they can escape if needed</li>
+          <li><span class="tico iy">🌾</span>Store dry fodder in a raised, safe location away from potential floodwater</li>
+          <li><span class="tico iy">🏔️</span>Identify a higher, safe shelter for your livestock well in advance</li>
+        </ul>
+        <p class="sub-lbl">During Flood</p>
+        <ul class="tips">
+          <li><span class="tico iy">🐄</span>Release tied animals immediately when water starts rising</li>
+          <li><span class="tico iy">⬆️</span>Move animals to higher ground as quickly as possible</li>
+          <li><span class="tico iy">🚫</span>Keep animals away from contaminated floodwater at all times</li>
+        </ul>
+        <p class="sub-lbl">After Flood</p>
+        <ul class="tips">
+          <li><span class="tico iy">🌾</span>Never feed wet or spoiled fodder — discard it completely</li>
+          <li><span class="tico iy">💧</span>Provide only clean, potable drinking water to your animals</li>
+          <li><span class="tico iy">🩺</span>Check for injuries or signs of illness; consult a veterinarian immediately</li>
+          <li><span class="tico iy">🧹</span>Clean and disinfect animal sheds before bringing livestock back inside</li>
+        </ul>
+      </div>
+      <div class="pimg">
+        <img src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=700&q=80" alt="Livestock cattle"/>
+        <div class="pimg-cap"><strong>Protect Your Livestock</strong><span>Animals depend on you to act early and decisively</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section class="vid-section" id="vid-sec">
+  <div class="wrap">
+    <span class="sec-tag">▶ Flood Safety Video</span>
+    <h2 class="sec-head">Watch Flood Safety Video</h2>
+    <p class="sec-sub">Watch the full video, then click the button to unlock the quiz and earn your Flood Aware Citizen status.</p>
+    <div class="vid-layout">
+      <div>
+        <div class="vid-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/43M5mZuzHF8?rel=0&modestbranding=1&fs=1"
+            title="Flood Safety Video"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <p class="vid-credit">📽️ Video Credit: Original YouTube Creator</p>
+      </div>
+      <div class="vid-sidebar">
+        <div class="vcard">
+          <h4>📌 What You'll Learn</h4>
+          <p>This video covers emergency flood safety procedures including evacuation steps, water safety, and protecting your property and family during a flood event.</p>
+        </div>
+        <div class="vcard">
+          <h4>⏱️ Watch the Full Video</h4>
+          <p>Watch the complete video before clicking the button below. Quiz questions are based on both the safety guidelines and the video content.</p>
+        </div>
+        <div class="vcard">
+          <h4>📝 Then Take the Quiz</h4>
+          <p>Click the button after watching to unlock all 10 quiz questions and earn your Flood Aware Citizen certificate.</p>
+        </div>
+        <button id="watch-btn" onclick="unlockQuiz()">✅ I Have Watched the Video</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz-section">
+  <div class="wrap">
+    <span class="sec-tag">📝 Knowledge Test</span>
+    <h2 class="sec-head" style="margin-bottom:8px">Test Your Knowledge</h2>
+    <p class="sec-sub" style="margin-bottom:40px">Answer all 10 questions based on the flood safety guidelines you have studied.</p>
+    <div class="quiz-topbar">
+      <div class="prog-wrap">
+        <div class="prog-lbl">Progress: <span id="prog-text">0 of 10 answered</span></div>
+        <div class="prog-bg"><div class="prog-fill" id="prog-fill"></div></div>
+      </div>
+    </div>
+    <div class="qgrid" id="qgrid"></div>
+    <button id="submit-quiz" onclick="submitQuiz()">Submit All Answers →</button>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="result-section">
+  <div class="wrap">
+    <div class="result-box">
+      <span class="trophy">🏆</span>
+      <h2>🎉 Congratulations!</h2>
+      <p>You have successfully completed the Flood Preparedness Guide.</p>
+      <p>You are now a <strong style="color:var(--accent)">Flood Aware Citizen.</strong></p>
+      <div class="score-pill" id="score-display">0 / 10</div>
+      <p class="res-msg" id="result-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-brand">🌊 Daksh Kolhapur</div>
+  <div>© 2025 Flood Preparedness Guide · All rights reserved</div>
+</footer>
+
+<script>
+/* ── TAB SWITCH ── */
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('p-' + id).classList.add('on');
+  btn.classList.add('on');
+}
+
+/* ── QUIZ DATA ── */
+const questions = [
+  {
+    question: "Heavy rainfall has been predicted for the next 48 hours in your area. What is the MOST important action you should take first?",
+    options: ["Wait for official warning","Start storing clean drinking water and prepare emergency kit","Go outside and observe river levels","Do nothing until flooding starts"],
+    answer: "Start storing clean drinking water and prepare emergency kit"
+  },
+  {
+    question: "You see water slowly entering your house. What should you do immediately?",
+    options: ["Continue normal activities","Move valuables to higher places and prepare to evacuate","Wait for neighbors to react","Try to stop water using small objects"],
+    answer: "Move valuables to higher places and prepare to evacuate"
+  },
+  {
+    question: "While evacuating, you see a road covered with moving flood water. What should you do?",
+    options: ["Walk through carefully","Drive slowly through it","Turn back and find a safer route","Wait inside vehicle"],
+    answer: "Turn back and find a safer route"
+  },
+  {
+    question: "Your cattle are tied in the shed and floodwater is rising. What is the correct action?",
+    options: ["Leave them tied to prevent escape","Release them and guide them to higher ground","Wait for rescue team","Feed them and leave"],
+    answer: "Release them and guide them to higher ground"
+  },
+  {
+    question: "After a flood, your stored fodder is wet. What should you do?",
+    options: ["Feed it to animals to avoid waste","Dry it in sunlight and use immediately","Discard it and use only dry, safe fodder","Mix it with dry fodder"],
+    answer: "Discard it and use only dry, safe fodder"
+  },
+  {
+    question: "Why is it dangerous to walk in flood water even if it looks shallow?",
+    options: ["It is always cold","It may contain contaminants and strong currents","It reduces visibility only","It damages clothes"],
+    answer: "It may contain contaminants and strong currents"
+  },
+  {
+    question: "After returning home post-flood, what should be checked FIRST?",
+    options: ["Furniture condition","Electric connections and structural safety","TV and appliances","Wall color"],
+    answer: "Electric connections and structural safety"
+  },
+  {
+    question: "What is the safest drinking water practice after flood?",
+    options: ["Drink directly from stored containers","Use river water after filtering","Boil water before drinking","Drink groundwater without checking"],
+    answer: "Boil water before drinking"
+  },
+  {
+    question: "Your livestock appear weak after flood. What is the best action?",
+    options: ["Ignore and continue feeding","Increase feed immediately","Observe, provide clean water, and consult a veterinarian","Let them rest without food"],
+    answer: "Observe, provide clean water, and consult a veterinarian"
+  },
+  {
+    question: "During flood conditions, why should electricity be switched off?",
+    options: ["To save power","To avoid electric shock hazards","To reduce bills","To protect appliances only"],
+    answer: "To avoid electric shock hazards"
+  }
+];
+
+/* ── BUILD QUIZ ── */
+function buildQuiz() {
+  const grid = document.getElementById('qgrid');
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    card.id = 'qcard-' + i;
+    const opts = q.options.map((opt, j) => `
+      <li id="opt-${i}-${j}">
+        <label><input type="radio" name="q${i}" value="${opt}"/>${opt}</label>
+      </li>`).join('');
+    card.innerHTML = `
+      <div class="qnum">Question ${i+1} of ${questions.length}</div>
+      <div class="qtext">${q.question}</div>
+      <ul class="opts">${opts}</ul>`;
+    grid.appendChild(card);
+  });
+  questions.forEach((_, i) => {
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(r =>
+      r.addEventListener('change', updateProgress));
+  });
+}
+
+function updateProgress() {
+  let done = 0;
+  questions.forEach((_, i) => {
+    if (document.querySelector(`input[name="q${i}"]:checked`)) done++;
+  });
+  document.getElementById('prog-fill').style.width = (done / questions.length * 100) + '%';
+  document.getElementById('prog-text').textContent = done + ' of ' + questions.length + ' answered';
+}
+
+/* ── UNLOCK QUIZ ── */
+function unlockQuiz() {
+  const btn = document.getElementById('watch-btn');
+  btn.disabled = true;
+  btn.textContent = '✔ Video Watched!';
+  const qs = document.getElementById('quiz-section');
+  qs.style.display = 'block';
+  setTimeout(() => qs.scrollIntoView({behavior:'smooth'}), 200);
+}
+
+/* ── SUBMIT QUIZ ── */
+function submitQuiz() {
+  let allDone = true;
+  questions.forEach((_, i) => {
+    if (!document.querySelector(`input[name="q${i}"]:checked`)) allDone = false;
+  });
+  if (!allDone) { alert('⚠️ Please answer all 10 questions before submitting.'); return; }
+
+  let score = 0;
+  questions.forEach((q, i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`).value;
+    q.options.forEach((opt, j) => {
+      const li = document.getElementById(`opt-${i}-${j}`);
+      li.classList.remove('correct','wrong');
+      if (opt === q.answer) li.classList.add('correct');
+      else if (opt === sel) li.classList.add('wrong');
+    });
+    if (sel === q.answer) score++;
+  });
+
+  document.querySelectorAll('#quiz-section input[type=radio]').forEach(r => r.disabled = true);
+  document.getElementById('submit-quiz').style.display = 'none';
+
+  const msg =
+    score === 10 ? '🌟 Perfect score! You are completely flood prepared.' :
+    score >= 8   ? '👍 Excellent! Review the highlighted answers above.' :
+    score >= 6   ? '📚 Good effort. Re-study the missed sections and retake.' :
+                   '⚠️ Please re-read all safety guidelines carefully.';
+
+  document.getElementById('score-display').textContent = score + ' / 10';
+  document.getElementById('result-msg').textContent = msg;
+
+  const rs = document.getElementById('result-section');
+  rs.style.display = 'block';
+  setTimeout(() => rs.scrollIntoView({behavior:'smooth'}), 200);
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
